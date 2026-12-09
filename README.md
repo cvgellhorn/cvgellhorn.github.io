@@ -26,32 +26,17 @@ The local server binds to `http://localhost:4321`.
 
 Site-level settings live in `astro-theme-config.ts`. Posts live in `src/content/posts/`.
 
-## Deployment (Cloudflare Pages)
+## Deployment (GitHub Pages)
 
-The site is a **static Astro build**. GitHub Actions builds it and uploads `dist` to Cloudflare Pages. The GitHub Pages workflow has been removed so the two hosts do not compete.
+The site is a **static Astro build**. The `Deploy GitHub Pages` workflow (`.github/workflows/deploy.yml`) builds it on every push to `main` and publishes `dist` with GitHub Pages.
 
 | Setting | Value |
 | --- | --- |
+| Pages source | **GitHub Actions** (Settings → Pages → Build and deployment) |
 | Production branch | `main` |
 | Build command | `npm run build` |
 | Output directory | `dist` |
-| Pages project name | `cvgellhorn` |
+| Custom domain | `cvgellhorn.com` (Settings → Pages → Custom domain) |
 | Site URL / `base` | `https://cvgellhorn.com` at `/` (`astro-theme-config.ts`) |
 
-### GitHub Actions secrets
-
-Add these repository secrets under **Settings → Secrets and variables → Actions** (do not commit them):
-
-| Secret | Purpose |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Token with permission to deploy Cloudflare Pages |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
-
-Pushes to `main` deploy production. Pull requests from this repository deploy Pages **preview** URLs.
-
-### Dashboard steps after merge
-
-1. Confirm a Cloudflare Pages project named `cvgellhorn` exists (create it in the dashboard or via API if the first deploy does not).
-2. In GitHub: **Settings → Pages → Source → None**, so GitHub Pages stops serving the old site.
-3. In Cloudflare Pages: add the custom domain `cvgellhorn.com` and point DNS at Pages (away from GitHub Pages `A`/`CNAME` records).
-4. If you later use dashboard Git builds instead of Actions, set the same build command, output directory, and Node **24.21.0** (this repo’s `.nvmrc`).
+DNS for `cvgellhorn.com` must point at GitHub Pages: apex `A` records `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (plus `AAAA` `2606:50c0:8000::153` … `2606:50c0:8003::153` for IPv6), and `www` as a `CNAME` to `cvgellhorn.github.io`.
